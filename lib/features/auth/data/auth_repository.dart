@@ -33,14 +33,16 @@ class AuthRepository {
     required String email,
     required String password,
   }) async {
+    print('Tentative de connexion avec email: ${email.trim()}');
     try {
       final authResponse = await _supabase.auth.signInWithPassword(
-        email: email,
+        email: email.trim(),
         password: password,
       );
-
+      print('Connexion réussie pour utilisateur: ${authResponse.user?.email}');
       return authResponse;
     } catch (e) {
+      print('Erreur Supabase lors de la connexion: $e');
       throw Exception('Erreur lors de la connexion: $e');
     }
   }
@@ -58,13 +60,19 @@ class AuthRepository {
   Future<domain_user.User?> getCurrentUserProfile() async {
     try {
       final user = _supabase.auth.currentUser;
-      if (user == null) return null;
+      if (user == null) {
+        print('Aucun utilisateur connecté trouvé');
+        return null;
+      }
+      print('Récupération du profil pour utilisateur ID: ${user.id}');
 
       final profile =
           await _supabase.from('profiles').select().eq('id', user.id).single();
 
+      print('Profil trouvé: ${profile}');
       return domain_user.User.fromJson(profile);
     } catch (e) {
+      print('Erreur lors de la récupération du profil: $e');
       throw Exception('Erreur lors de la récupération du profil: $e');
     }
   }

@@ -41,18 +41,22 @@ class _LoginScreenState extends State<LoginScreen> {
         // No manual navigation needed as AuthWrapper handles it
       }
     } catch (e) {
-      if (mounted && e is AuthException) {
+      if (mounted) {
+        String errorMessage;
+        if (e is AuthException) {
+          errorMessage = e.toFriendlyMessage();
+        } else if (e is Exception &&
+            e.toString().contains('Compte authentifié mais profil manquant')) {
+          errorMessage =
+              'Compte authentifié mais profil manquant. Contactez le support.';
+        } else {
+          errorMessage =
+              'Une erreur inattendue est survenue. Veuillez réessayer.';
+        }
+
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(e.toFriendlyMessage()),
-            backgroundColor: Colors.redAccent,
-          ),
-        );
-      } else if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content:
-                Text('Une erreur inattendue est survenue. Veuillez réessayer.'),
+            content: Text(errorMessage),
             backgroundColor: Colors.redAccent,
           ),
         );

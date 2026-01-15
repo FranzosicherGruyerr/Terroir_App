@@ -75,6 +75,8 @@ class AuthProvider with ChangeNotifier {
         if (profile != null) {
           _isLoggedIn = true;
           _currentUser = profile;
+        } else {
+          throw Exception('Compte authentifié mais profil manquant');
         }
       }
     } catch (e) {
