@@ -35,6 +35,25 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
 
+  # Core dependencies
+  provider: ^6.0.5
+  supabase_flutter: ^2.5.2
+  get_it: ^7.6.4
+
+  # Feature dependencies
+  google_maps_flutter: ^2.5.3
+  geolocator: ^10.1.0
+  firebase_messaging: ^14.7.10
+  stripe_payment: ^1.0.11  # Using stripe_payment as stripe_flutter may not exist
+  mobile_scanner: ^3.5.6
+
+  # UI dependencies
+  flutter_svg: ^2.0.9
+  google_fonts: ^6.1.0
+
+  # Navigation
+  go_router: ^13.1.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
