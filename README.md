@@ -291,3 +291,7 @@ Base de données dédiée à la gestion des commandes passées par les consommat
 - Étude de faisabilité logistique
 - Contraintes de conservation et de transport
 - Adaptation des processus existants
+
+# Pour le dev
+
+flutter run -d chrome --web-port=8080
