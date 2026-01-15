@@ -1,13 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../data/auth_repository.dart';
+import '../../domain/entities/user.dart' as domain_user;
+
+extension AuthExceptionExtensions on AuthException {
+  String toFriendlyMessage() {
+    switch (message) {
+      case 'Invalid login credentials':
+        return 'Email ou mot de passe incorrect.';
+      case 'Network request failed':
+        return 'Problème de connexion réseau. Vérifiez votre internet.';
+      case 'Email not confirmed':
+        return 'Veuillez confirmer votre adresse email via le lien envoyé.';
+      default:
+        return 'Une erreur inattendue est survenue. Veuillez réessayer.';
+    }
+  }
+}
 
 class AuthProvider with ChangeNotifier {
   final AuthRepository _authRepository;
   bool _isLoading = false;
   bool _isLoggedIn = false;
-  String? _currentUserRole;
-  String? _currentUsername;
+  domain_user.User? _currentUser;
 
   AuthProvider(this._authRepository) {
     // Check if user is already logged in
@@ -17,9 +32,10 @@ class AuthProvider with ChangeNotifier {
   // Getters
   bool get isLoading => _isLoading;
   bool get isLoggedIn => _isLoggedIn;
-  String? get currentUserRole => _currentUserRole;
-  String? get currentUsername => _currentUsername;
+  String? get currentUserRole => _currentUser?.role;
+  String? get currentUsername => _currentUser?.username;
   User? get currentUser => _authRepository.currentUser;
+  domain_user.User? get currentUserProfile => _currentUser;
 
   /// Check authentication state on app start
   Future<void> _checkAuthState() async {
@@ -31,8 +47,7 @@ class AuthProvider with ChangeNotifier {
         final profile = await _authRepository.getCurrentUserProfile();
         if (profile != null) {
           _isLoggedIn = true;
-          _currentUserRole = profile['role'] as String?;
-          _currentUsername = profile['username'] as String?;
+          _currentUser = profile;
         }
       }
     } catch (e) {
@@ -59,8 +74,7 @@ class AuthProvider with ChangeNotifier {
         final profile = await _authRepository.getCurrentUserProfile();
         if (profile != null) {
           _isLoggedIn = true;
-          _currentUserRole = profile['role'] as String?;
-          _currentUsername = profile['username'] as String?;
+          _currentUser = profile;
         }
       }
     } catch (e) {
@@ -90,9 +104,12 @@ class AuthProvider with ChangeNotifier {
       );
 
       if (response.user != null) {
+        // Wait for profile creation by trigger using retry logic
+        final profile =
+            await _authRepository.getProfileWithRetry(response.user!.id);
+
         _isLoggedIn = true;
-        _currentUserRole = role;
-        _currentUsername = username;
+        _currentUser = profile;
       }
     } catch (e) {
       rethrow;
@@ -110,8 +127,7 @@ class AuthProvider with ChangeNotifier {
     try {
       await _authRepository.signOut();
       _isLoggedIn = false;
-      _currentUserRole = null;
-      _currentUsername = null;
+      _currentUser = null;
     } catch (e) {
       rethrow;
     } finally {

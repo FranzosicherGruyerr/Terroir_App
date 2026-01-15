@@ -1,4 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../domain/entities/user.dart' as domain_user;
 
 class AuthRepository {
   final SupabaseClient _supabase = Supabase.instance.client;
@@ -15,17 +16,11 @@ class AuthRepository {
       final authResponse = await _supabase.auth.signUp(
         email: email,
         password: password,
-      );
-
-      if (authResponse.user != null) {
-        // Insert profile data
-        await _supabase.from('profiles').insert({
-          'id': authResponse.user!.id,
+        data: {
           'username': username,
           'role': role,
-          'email': email,
-        });
-      }
+        },
+      );
 
       return authResponse;
     } catch (e) {
@@ -60,7 +55,7 @@ class AuthRepository {
   }
 
   /// Get current user profile
-  Future<Map<String, dynamic>?> getCurrentUserProfile() async {
+  Future<domain_user.User?> getCurrentUserProfile() async {
     try {
       final user = _supabase.auth.currentUser;
       if (user == null) return null;
@@ -68,10 +63,26 @@ class AuthRepository {
       final profile =
           await _supabase.from('profiles').select().eq('id', user.id).single();
 
-      return profile;
+      return domain_user.User.fromJson(profile);
     } catch (e) {
       throw Exception('Erreur lors de la récupération du profil: $e');
     }
+  }
+
+  /// Get profile with retry logic for newly created users
+  Future<domain_user.User?> getProfileWithRetry(String userId) async {
+    for (int i = 0; i < 3; i++) {
+      final profile = await _supabase
+          .from('profiles')
+          .select()
+          .eq('id', userId)
+          .maybeSingle();
+      if (profile != null) {
+        return domain_user.User.fromJson(profile);
+      }
+      await Future.delayed(const Duration(seconds: 1));
+    }
+    throw Exception('Profil introuvable après 3 tentatives.');
   }
 
   /// Get current session

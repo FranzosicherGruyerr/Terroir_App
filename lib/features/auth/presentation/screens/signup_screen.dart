@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../providers/auth_provider.dart';
 
 class SignupScreen extends StatefulWidget {
@@ -17,7 +18,27 @@ class _SignupScreenState extends State<SignupScreen> {
   String? _selectedRole;
   bool _isLoading = false;
 
-  final List<String> _roles = ['Producteur', 'Livreur', 'Consommateur'];
+  final List<String> _roles = [
+    'Producteur',
+    'Livreur',
+    'Consommateur',
+    'Agent d\'agence',
+    'Relais de distribution'
+  ];
+  final Map<String, String> _roleSlugs = {
+    'Producteur': 'producer',
+    'Livreur': 'driver',
+    'Consommateur': 'consumer',
+    'Agent d\'agence': 'agency_agent',
+    'Relais de distribution': 'distribution_relay',
+  };
+  final Set<String> _validRoleSlugs = {
+    'producer',
+    'driver',
+    'consumer',
+    'agency_agent',
+    'distribution_relay'
+  };
 
   @override
   void dispose() {
@@ -36,6 +57,14 @@ class _SignupScreenState extends State<SignupScreen> {
       return;
     }
 
+    final roleSlug = _roleSlugs[_selectedRole!];
+    if (roleSlug == null || !_validRoleSlugs.contains(roleSlug)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Rôle invalide sélectionné')),
+      );
+      return;
+    }
+
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
 
     try {
@@ -43,19 +72,30 @@ class _SignupScreenState extends State<SignupScreen> {
         email: _emailController.text,
         password: _passwordController.text,
         username: _usernameController.text,
-        role: _selectedRole!,
+        role: roleSlug,
       );
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Inscription réussie !')),
         );
-        Navigator.of(context).pushReplacementNamed('/home');
+        // Navigation will be handled by AuthWrapper based on auth state
       }
     } catch (e) {
-      if (mounted) {
+      if (mounted && e is AuthException) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erreur d\'inscription: $e')),
+          SnackBar(
+            content: Text(e.toFriendlyMessage()),
+            backgroundColor: Colors.redAccent,
+          ),
+        );
+      } else if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content:
+                Text('Une erreur inattendue est survenue. Veuillez réessayer.'),
+            backgroundColor: Colors.redAccent,
+          ),
         );
       }
     }
