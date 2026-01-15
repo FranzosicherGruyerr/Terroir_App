@@ -6,6 +6,10 @@ import 'features/auth/data/auth_repository.dart';
 import 'features/auth/presentation/providers/auth_provider.dart';
 import 'features/auth/presentation/screens/login_screen.dart';
 import 'features/home/presentation/screens/home_screen.dart';
+import 'features/home/presentation/screens/consumer_screen.dart';
+import 'features/home/presentation/screens/delivery_screen.dart';
+import 'features/home/presentation/screens/agent_screen.dart';
+import 'features/home/presentation/screens/relay_screen.dart';
 import 'features/producer/presentation/providers/producer_provider.dart';
 import 'features/producer/presentation/screens/stock_list_screen.dart';
 import 'features/producer/presentation/screens/add_product_screen.dart';
@@ -43,9 +47,13 @@ class MyApp extends StatelessWidget {
         routes: {
           '/home': (context) => const HomeScreen(),
           '/login': (context) => const LoginScreen(),
+          '/consumer': (context) => const ConsumerScreen(),
           '/producer/stock': (context) => const StockListScreen(),
           '/producer/add-product': (context) => const AddProductScreen(),
           '/producer/qr-scanner': (context) => const QRScannerScreen(),
+          '/delivery': (context) => const DeliveryScreen(),
+          '/agent': (context) => const AgentScreen(),
+          '/relay': (context) => const RelayScreen(),
         },
       ),
     );

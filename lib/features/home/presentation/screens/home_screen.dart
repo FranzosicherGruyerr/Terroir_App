@@ -9,7 +9,6 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<AuthProvider>(
       builder: (context, authProvider, child) {
-        final role = authProvider.currentUserRole;
         final username = authProvider.currentUsername;
 
         return Scaffold(
@@ -26,29 +25,96 @@ class HomeScreen extends StatelessWidget {
               ),
             ],
           ),
-          body: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    'Bienvenue, $username!',
-                    style: Theme.of(context).textTheme.headlineMedium,
-                    textAlign: TextAlign.center,
+          body: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Bienvenue${username != null ? ', $username' : ''} !',
+                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                        color: Theme.of(context).primaryColor,
+                        fontWeight: FontWeight.bold,
+                      ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Choisissez votre espace',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 24),
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        // Première rangée : Consommateur et Producteur
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _buildRoleCard(
+                                context,
+                                title: 'Consommateur',
+                                icon: Icons.shopping_basket,
+                                route: '/consumer',
+                                color: Colors.blue,
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: _buildRoleCard(
+                                context,
+                                title: 'Producteur',
+                                icon: Icons.agriculture,
+                                route: '/producer/stock',
+                                color: Colors.green,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        // Deuxième rangée : Livreurs et Agents
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _buildRoleCard(
+                                context,
+                                title: 'Livreurs',
+                                icon: Icons.local_shipping,
+                                route: '/delivery',
+                                color: Colors.orange,
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: _buildRoleCard(
+                                context,
+                                title: 'Agents en agence',
+                                icon: Icons.business,
+                                route: '/agent',
+                                color: Colors.purple,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        // Troisième rangée : Relais (centré)
+                        Center(
+                          child: SizedBox(
+                            width: MediaQuery.of(context).size.width * 0.45,
+                            child: _buildRoleCard(
+                              context,
+                              title: 'Relais de distribution',
+                              icon: Icons.store,
+                              route: '/relay',
+                              color: Colors.teal,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: 20),
-                  Text(
-                    'Votre rôle: $role',
-                    style: Theme.of(context).textTheme.titleLarge,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 40),
-                  _buildRoleDashboard(context, role),
-                  const SizedBox(height: 40),
-                  if (role == 'Producteur') _buildProducerAccessButton(context),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         );
@@ -56,91 +122,56 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildRoleDashboard(BuildContext context, String? role) {
-    switch (role) {
-      case 'Producteur':
-        return Column(
-          children: [
-            const Text(
-              'Dashboard Producteur',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+  Widget _buildRoleCard(
+    BuildContext context, {
+    required String title,
+    required IconData icon,
+    required String route,
+    required Color color,
+  }) {
+    return Card(
+      elevation: 4,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: InkWell(
+        onTap: () {
+          Navigator.of(context).pushNamed(route);
+        },
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            gradient: LinearGradient(
+              colors: [
+                color.withOpacity(0.1),
+                color.withOpacity(0.05),
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
             ),
-            const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: () {
-                // TODO: Navigate to producer features
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Fonction Producteur à venir')),
-                );
-              },
-              style: ElevatedButton.styleFrom(
-                minimumSize: const Size(200, 60),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: 48,
+                color: color,
               ),
-              child: const Text('Gérer mes produits'),
-            ),
-          ],
-        );
-      case 'Livreur':
-        return Column(
-          children: [
-            const Text(
-              'Dashboard Livreur',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: () {
-                // TODO: Navigate to delivery features
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Fonction Livreur à venir')),
-                );
-              },
-              style: ElevatedButton.styleFrom(
-                minimumSize: const Size(200, 60),
+              const SizedBox(height: 12),
+              Text(
+                title,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: color,
+                    ),
+                textAlign: TextAlign.center,
               ),
-              child: const Text('Voir les livraisons'),
-            ),
-          ],
-        );
-      case 'Consommateur':
-        return Column(
-          children: [
-            const Text(
-              'Dashboard Consommateur',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: () {
-                // TODO: Navigate to consumer features
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                      content: Text('Fonction Consommateur à venir')),
-                );
-              },
-              style: ElevatedButton.styleFrom(
-                minimumSize: const Size(200, 60),
-              ),
-              child: const Text('Parcourir les produits'),
-            ),
-          ],
-        );
-      default:
-        return const Text('Rôle non reconnu');
-    }
-  }
-
-  Widget _buildProducerAccessButton(BuildContext context) {
-    return ElevatedButton.icon(
-      onPressed: () {
-        Navigator.of(context).pushNamed('/producer/stock');
-      },
-      icon: const Icon(Icons.inventory),
-      label: const Text('Gérer mon stock'),
-      style: ElevatedButton.styleFrom(
-        minimumSize: const Size(200, 60),
-        backgroundColor: Colors.green.shade700,
-        foregroundColor: Colors.white,
+            ],
+          ),
+        ),
       ),
     );
   }
