@@ -6,6 +6,10 @@ import 'features/auth/data/auth_repository.dart';
 import 'features/auth/presentation/providers/auth_provider.dart';
 import 'features/auth/presentation/screens/login_screen.dart';
 import 'features/home/presentation/screens/home_screen.dart';
+import 'features/producer/presentation/providers/producer_provider.dart';
+import 'features/producer/presentation/screens/stock_list_screen.dart';
+import 'features/producer/presentation/screens/add_product_screen.dart';
+import 'features/producer/presentation/screens/qr_scanner_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -28,6 +32,9 @@ class MyApp extends StatelessWidget {
             Provider.of<AuthRepository>(context, listen: false),
           ),
         ),
+        ChangeNotifierProvider<ProducerProvider>(
+          create: (_) => ProducerProvider(),
+        ),
       ],
       child: MaterialApp(
         title: 'Terroir Connect',
@@ -36,6 +43,9 @@ class MyApp extends StatelessWidget {
         routes: {
           '/home': (context) => const HomeScreen(),
           '/login': (context) => const LoginScreen(),
+          '/producer/stock': (context) => const StockListScreen(),
+          '/producer/add-product': (context) => const AddProductScreen(),
+          '/producer/qr-scanner': (context) => const QRScannerScreen(),
         },
       ),
     );

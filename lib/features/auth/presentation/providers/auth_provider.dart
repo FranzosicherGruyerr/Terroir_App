@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../data/auth_repository.dart';
 
 class AuthProvider with ChangeNotifier {
@@ -18,6 +19,7 @@ class AuthProvider with ChangeNotifier {
   bool get isLoggedIn => _isLoggedIn;
   String? get currentUserRole => _currentUserRole;
   String? get currentUsername => _currentUsername;
+  User? get currentUser => _authRepository.currentUser;
 
   /// Check authentication state on app start
   Future<void> _checkAuthState() async {

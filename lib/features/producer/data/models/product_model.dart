@@ -1,0 +1,63 @@
+import '../../domain/entities/product.dart';
+
+class ProductModel extends Product {
+  const ProductModel({
+    required super.id,
+    required super.producerId,
+    required super.name,
+    required super.quantity,
+    required super.unit,
+    required super.latitude,
+    required super.longitude,
+    required super.isRetrieved,
+    required super.createdAt,
+    super.retrievedAt,
+  });
+
+  factory ProductModel.fromMap(Map<String, dynamic> map) {
+    return ProductModel(
+      id: map['id'] as String,
+      producerId: map['producer_id'] as String,
+      name: map['name'] as String,
+      quantity: map['quantity'] as int,
+      unit: map['unit'] as String,
+      latitude: map['latitude'] as double,
+      longitude: map['longitude'] as double,
+      isRetrieved: map['is_retrieved'] as bool? ?? false,
+      createdAt: DateTime.parse(map['created_at'] as String),
+      retrievedAt: map['retrieved_at'] != null
+          ? DateTime.parse(map['retrieved_at'] as String)
+          : null,
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'producer_id': producerId,
+      'name': name,
+      'quantity': quantity,
+      'unit': unit,
+      'latitude': latitude,
+      'longitude': longitude,
+      'is_retrieved': isRetrieved,
+      'created_at': createdAt.toIso8601String(),
+      'retrieved_at': retrievedAt?.toIso8601String(),
+    };
+  }
+
+  factory ProductModel.fromEntity(Product product) {
+    return ProductModel(
+      id: product.id,
+      producerId: product.producerId,
+      name: product.name,
+      quantity: product.quantity,
+      unit: product.unit,
+      latitude: product.latitude,
+      longitude: product.longitude,
+      isRetrieved: product.isRetrieved,
+      createdAt: product.createdAt,
+      retrievedAt: product.retrievedAt,
+    );
+  }
+}

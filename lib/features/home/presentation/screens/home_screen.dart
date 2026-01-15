@@ -45,6 +45,8 @@ class HomeScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 40),
                   _buildRoleDashboard(context, role),
+                  const SizedBox(height: 40),
+                  if (role == 'Producteur') _buildProducerAccessButton(context),
                 ],
               ),
             ),
@@ -126,5 +128,20 @@ class HomeScreen extends StatelessWidget {
       default:
         return const Text('Rôle non reconnu');
     }
+  }
+
+  Widget _buildProducerAccessButton(BuildContext context) {
+    return ElevatedButton.icon(
+      onPressed: () {
+        Navigator.of(context).pushNamed('/producer/stock');
+      },
+      icon: const Icon(Icons.inventory),
+      label: const Text('Gérer mon stock'),
+      style: ElevatedButton.styleFrom(
+        minimumSize: const Size(200, 60),
+        backgroundColor: Colors.green.shade700,
+        foregroundColor: Colors.white,
+      ),
+    );
   }
 }
