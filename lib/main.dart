@@ -14,6 +14,10 @@ import 'features/producer/presentation/providers/producer_provider.dart';
 import 'features/producer/presentation/screens/stock_list_screen.dart';
 import 'features/producer/presentation/screens/add_product_screen.dart';
 import 'features/producer/presentation/screens/qr_scanner_screen.dart';
+import 'features/consumer/presentation/providers/cart_provider.dart';
+import 'features/consumer/presentation/screens/product_catalog_screen.dart';
+import 'features/consumer/presentation/screens/cart_screen.dart';
+import 'features/consumer/presentation/screens/order_confirmation_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -39,6 +43,9 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider<ProducerProvider>(
           create: (_) => ProducerProvider(),
         ),
+        ChangeNotifierProvider<CartProvider>(
+          create: (_) => CartProvider(),
+        ),
       ],
       child: MaterialApp(
         title: 'Terroir Connect',
@@ -48,6 +55,10 @@ class MyApp extends StatelessWidget {
           '/home': (context) => const HomeScreen(),
           '/login': (context) => const LoginScreen(),
           '/consumer': (context) => const ConsumerScreen(),
+          '/consumer/catalog': (context) => const ProductCatalogScreen(),
+          '/consumer/cart': (context) => const CartScreen(),
+          '/consumer/confirmation': (context) =>
+              const OrderConfirmationScreen(),
           '/producer/stock': (context) => const StockListScreen(),
           '/producer/add-product': (context) => const AddProductScreen(),
           '/producer/qr-scanner': (context) => const QRScannerScreen(),
