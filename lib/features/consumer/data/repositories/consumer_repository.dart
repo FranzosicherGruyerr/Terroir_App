@@ -90,6 +90,7 @@ class ConsumerRepository {
       final response = await _supabase
           .from('products')
           .select('*, profiles(username)')
+          .eq('is_available', true)
           .eq('is_retrieved', false)
           .order('created_at', ascending: false);
 

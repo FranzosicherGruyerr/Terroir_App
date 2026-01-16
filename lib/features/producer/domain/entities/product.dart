@@ -6,6 +6,7 @@ class Product {
   final String unit;
   final double latitude;
   final double longitude;
+  final bool isAvailable;
   final bool isRetrieved;
   final DateTime createdAt;
   final DateTime? retrievedAt;
@@ -20,6 +21,7 @@ class Product {
     required this.unit,
     required this.latitude,
     required this.longitude,
+    required this.isAvailable,
     required this.isRetrieved,
     required this.createdAt,
     this.retrievedAt,
@@ -35,6 +37,7 @@ class Product {
     String? unit,
     double? latitude,
     double? longitude,
+    bool? isAvailable,
     bool? isRetrieved,
     DateTime? createdAt,
     DateTime? retrievedAt,
@@ -49,6 +52,7 @@ class Product {
       unit: unit ?? this.unit,
       latitude: latitude ?? this.latitude,
       longitude: longitude ?? this.longitude,
+      isAvailable: isAvailable ?? this.isAvailable,
       isRetrieved: isRetrieved ?? this.isRetrieved,
       createdAt: createdAt ?? this.createdAt,
       retrievedAt: retrievedAt ?? this.retrievedAt,
