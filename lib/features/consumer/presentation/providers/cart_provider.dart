@@ -22,8 +22,7 @@ class CartItem {
     );
   }
 
-  double get totalPrice =>
-      product.quantity * 1.0; // Placeholder price calculation
+  double get totalPrice => product.price * quantity;
 }
 
 class CartProvider with ChangeNotifier {
@@ -48,9 +47,17 @@ class CartProvider with ChangeNotifier {
 
   /// Add product to cart
   void addItem(Product product, {int quantity = 1}) {
+    final currentQuantity = getProductQuantity(product.id);
+    final newTotalQuantity = currentQuantity + quantity;
+
+    if (newTotalQuantity > product.quantity) {
+      throw Exception(
+          'Quantité demandée supérieure au stock disponible (${product.quantity} ${product.unit})');
+    }
+
     if (_items.containsKey(product.id)) {
       _items[product.id] = _items[product.id]!.copyWith(
-        quantity: _items[product.id]!.quantity + quantity,
+        quantity: newTotalQuantity,
       );
     } else {
       _items[product.id] = CartItem(product: product, quantity: quantity);
@@ -69,6 +76,11 @@ class CartProvider with ChangeNotifier {
     if (quantity <= 0) {
       removeItem(productId);
     } else if (_items.containsKey(productId)) {
+      final product = _items[productId]!.product;
+      if (quantity > product.quantity) {
+        throw Exception(
+            'Quantité demandée supérieure au stock disponible (${product.quantity} ${product.unit})');
+      }
       _items[productId] = _items[productId]!.copyWith(quantity: quantity);
       notifyListeners();
     }

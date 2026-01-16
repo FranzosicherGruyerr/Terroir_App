@@ -259,15 +259,29 @@ class _ProductCatalogScreenState extends State<ProductCatalogScreen> {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    Text(
-                      '${product.quantity} ${product.unit}',
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.green,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${product.price.toStringAsFixed(2)}€ / ${product.unit}',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.green,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'En stock : ${product.quantity} ${product.unit}',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.grey.shade600,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const Spacer(),
                     Consumer<CartProvider>(
                       builder: (context, cart, child) {
                         final isInCart = cart.containsProduct(product.id);
@@ -281,11 +295,18 @@ class _ProductCatalogScreenState extends State<ProductCatalogScreen> {
                                     content: Text('Produit retiré du panier')),
                               );
                             } else {
-                              cart.addItem(product);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                    content: Text('Produit ajouté au panier')),
-                              );
+                              try {
+                                cart.addItem(product);
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                      content:
+                                          Text('Produit ajouté au panier')),
+                                );
+                              } catch (e) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text(e.toString())),
+                                );
+                              }
                             }
                           },
                           style: ElevatedButton.styleFrom(

@@ -125,8 +125,15 @@ class _CartScreenState extends State<CartScreen> {
                                 IconButton(
                                   onPressed: () {
                                     final newQuantity = cartItem.quantity - 1;
-                                    cart.updateQuantity(
-                                        cartItem.product.id, newQuantity);
+                                    try {
+                                      cart.updateQuantity(
+                                          cartItem.product.id, newQuantity);
+                                    } catch (e) {
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(content: Text(e.toString())),
+                                      );
+                                    }
                                   },
                                   icon: const Icon(Icons.remove),
                                   color: Colors.red,
@@ -141,8 +148,15 @@ class _CartScreenState extends State<CartScreen> {
                                 IconButton(
                                   onPressed: () {
                                     final newQuantity = cartItem.quantity + 1;
-                                    cart.updateQuantity(
-                                        cartItem.product.id, newQuantity);
+                                    try {
+                                      cart.updateQuantity(
+                                          cartItem.product.id, newQuantity);
+                                    } catch (e) {
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(content: Text(e.toString())),
+                                      );
+                                    }
                                   },
                                   icon: const Icon(Icons.add),
                                   color: Colors.green,
