@@ -71,8 +71,11 @@ class ProducerProvider with ChangeNotifier {
     required String name,
     required int quantity,
     required String unit,
+    required double price,
+    required String address,
     required double latitude,
     required double longitude,
+    required String category,
   }) async {
     _isLoading = true;
     notifyListeners();
@@ -83,8 +86,12 @@ class ProducerProvider with ChangeNotifier {
         'name': name,
         'quantity': quantity,
         'unit': unit,
+        'price': price,
+        'address': address,
         'latitude': latitude,
         'longitude': longitude,
+        'category': category,
+        'is_available': true,
         'is_retrieved': false,
       };
 

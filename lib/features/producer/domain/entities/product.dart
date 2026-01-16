@@ -4,6 +4,8 @@ class Product {
   final String name;
   final int quantity;
   final String unit;
+  final double price;
+  final String address;
   final double latitude;
   final double longitude;
   final bool isAvailable;
@@ -19,6 +21,8 @@ class Product {
     required this.name,
     required this.quantity,
     required this.unit,
+    required this.price,
+    required this.address,
     required this.latitude,
     required this.longitude,
     required this.isAvailable,
@@ -35,6 +39,8 @@ class Product {
     String? name,
     int? quantity,
     String? unit,
+    double? price,
+    String? address,
     double? latitude,
     double? longitude,
     bool? isAvailable,
@@ -50,6 +56,8 @@ class Product {
       name: name ?? this.name,
       quantity: quantity ?? this.quantity,
       unit: unit ?? this.unit,
+      price: price ?? this.price,
+      address: address ?? this.address,
       latitude: latitude ?? this.latitude,
       longitude: longitude ?? this.longitude,
       isAvailable: isAvailable ?? this.isAvailable,
