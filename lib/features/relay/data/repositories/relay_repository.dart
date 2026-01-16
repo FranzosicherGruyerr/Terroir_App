@@ -5,14 +5,14 @@ import '../../../consumer/data/models/order_item_model.dart';
 class RelayRepository {
   final SupabaseClient _supabase = Supabase.instance.client;
 
-  /// Fetch incoming orders for the current relay (status: 'picked_up')
-  Future<List<OrderModel>> fetchIncomingOrders(String relayId) async {
+  /// Get incoming orders for the current relay (status: 'assigned' or 'picked_up')
+  Future<List<OrderModel>> getIncomingOrders(String relayId) async {
     try {
       final response = await _supabase
           .from('orders')
           .select('*, order_items(*)')
           .eq('relay_id', relayId)
-          .eq('status', 'picked_up');
+          .or('status.eq.assigned,status.eq.picked_up');
 
       final orders = response.map((json) => OrderModel.fromMap(json)).toList();
 
@@ -28,13 +28,13 @@ class RelayRepository {
 
       return orders;
     } catch (e) {
-      print('Erreur détaillée fetchIncomingOrders: $e');
+      print('Erreur détaillée getIncomingOrders: $e');
       throw Exception('Erreur lors du chargement des arrivages: $e');
     }
   }
 
-  /// Fetch stock orders for the current relay (status: 'in_relay')
-  Future<List<OrderModel>> fetchStockOrders(String relayId) async {
+  /// Get in stock orders for the current relay (status: 'in_relay')
+  Future<List<OrderModel>> getInStockOrders(String relayId) async {
     try {
       final response = await _supabase
           .from('orders')
@@ -56,19 +56,19 @@ class RelayRepository {
 
       return orders;
     } catch (e) {
-      print('Erreur détaillée fetchStockOrders: $e');
+      print('Erreur détaillée getInStockOrders: $e');
       throw Exception('Erreur lors du chargement du stock: $e');
     }
   }
 
-  /// Receive full tour - call RPC to receive all orders at relay
-  Future<void> receiveFullTour(String relayId) async {
+  /// Receive tournee - update all incoming orders to 'in_relay' status and set received_at_relay_at
+  Future<void> receiveTournee(String relayId) async {
     try {
       await _supabase.rpc('receive_all_orders_at_relay', params: {
         'relay_id_param': relayId,
       });
     } catch (e) {
-      print('Erreur détaillée receiveFullTour: $e');
+      print('Erreur détaillée receiveTournee: $e');
       throw Exception('Erreur lors de la réception de la tournée: $e');
     }
   }

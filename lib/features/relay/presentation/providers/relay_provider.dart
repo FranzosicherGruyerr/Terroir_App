@@ -24,7 +24,7 @@ class RelayProvider with ChangeNotifier {
     _isLoadingIncoming = true;
     notifyListeners();
     try {
-      _incomingOrders = await _repository.fetchIncomingOrders(relayId);
+      _incomingOrders = await _repository.getIncomingOrders(relayId);
     } catch (e) {
       rethrow;
     } finally {
@@ -33,12 +33,12 @@ class RelayProvider with ChangeNotifier {
     }
   }
 
-  /// Load stock orders
-  Future<void> loadStockOrders(String relayId) async {
+  /// Load in stock orders
+  Future<void> loadInStockOrders(String relayId) async {
     _isLoadingStock = true;
     notifyListeners();
     try {
-      _stockOrders = await _repository.fetchStockOrders(relayId);
+      _stockOrders = await _repository.getInStockOrders(relayId);
     } catch (e) {
       rethrow;
     } finally {
@@ -47,15 +47,15 @@ class RelayProvider with ChangeNotifier {
     }
   }
 
-  /// Receive full tour
-  Future<void> receiveFullTour(String relayId) async {
+  /// Receive tournee
+  Future<void> receiveTournee(String relayId) async {
     _isReceivingTour = true;
     notifyListeners();
     try {
-      await _repository.receiveFullTour(relayId);
+      await _repository.receiveTournee(relayId);
       // Reload orders after receiving
       await loadIncomingOrders(relayId);
-      await loadStockOrders(relayId);
+      await loadInStockOrders(relayId);
     } catch (e) {
       rethrow;
     } finally {
@@ -69,7 +69,7 @@ class RelayProvider with ChangeNotifier {
     try {
       await _repository.deliverOrder(orderId);
       // Reload stock orders after delivery
-      await loadStockOrders(relayId);
+      await loadInStockOrders(relayId);
     } catch (e) {
       rethrow;
     }

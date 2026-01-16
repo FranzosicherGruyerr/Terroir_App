@@ -31,7 +31,7 @@ class _RelayDashboardState extends State<RelayDashboard>
     final relayId = authProvider.currentUser!.id;
 
     await _relayProvider.loadIncomingOrders(relayId);
-    await _relayProvider.loadStockOrders(relayId);
+    await _relayProvider.loadInStockOrders(relayId);
   }
 
   @override
@@ -52,11 +52,11 @@ class _RelayDashboardState extends State<RelayDashboard>
             tabs: const [
               Tab(
                 icon: Icon(Icons.local_shipping),
-                text: 'Arrivages',
+                text: '📦 Arrivages',
               ),
               Tab(
                 icon: Icon(Icons.people),
-                text: 'Remise Client',
+                text: '🤝 Retraits',
               ),
             ],
           ),
@@ -219,7 +219,7 @@ class _RelayDashboardState extends State<RelayDashboard>
     final relayId = authProvider.currentUser!.id;
 
     try {
-      await _relayProvider.receiveFullTour(relayId);
+      await _relayProvider.receiveTournee(relayId);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Tournée reçue avec succès !')),

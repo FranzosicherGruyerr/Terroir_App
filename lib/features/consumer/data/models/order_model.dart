@@ -11,6 +11,8 @@ class OrderModel extends Order {
     super.updatedAt,
     super.deliveryAddress,
     super.relayId,
+    super.receivedAtRelayAt,
+    super.deliveredToConsumerAt,
     super.notes,
   });
 
@@ -27,6 +29,12 @@ class OrderModel extends Order {
           : null,
       deliveryAddress: map['delivery_address'] as String?,
       relayId: map['relay_id'] as String?,
+      receivedAtRelayAt: map['received_at_relay_at'] != null
+          ? DateTime.parse(map['received_at_relay_at'] as String)
+          : null,
+      deliveredToConsumerAt: map['delivered_to_consumer_at'] != null
+          ? DateTime.parse(map['delivered_to_consumer_at'] as String)
+          : null,
       notes: map['notes'] as String?,
     );
   }
@@ -41,6 +49,8 @@ class OrderModel extends Order {
       'updated_at': updatedAt?.toIso8601String(),
       'delivery_address': deliveryAddress,
       'relay_id': relayId,
+      'received_at_relay_at': receivedAtRelayAt?.toIso8601String(),
+      'delivered_to_consumer_at': deliveredToConsumerAt?.toIso8601String(),
       'notes': notes,
     };
   }
@@ -56,6 +66,8 @@ class OrderModel extends Order {
       updatedAt: order.updatedAt,
       deliveryAddress: order.deliveryAddress,
       relayId: order.relayId,
+      receivedAtRelayAt: order.receivedAtRelayAt,
+      deliveredToConsumerAt: order.deliveredToConsumerAt,
       notes: order.notes,
     );
   }
