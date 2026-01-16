@@ -271,7 +271,6 @@ class _ProductCatalogScreenState extends State<ProductCatalogScreen> {
                     Consumer<CartProvider>(
                       builder: (context, cart, child) {
                         final isInCart = cart.containsProduct(product.id);
-                        final quantity = cart.getProductQuantity(product.id);
 
                         return ElevatedButton(
                           onPressed: () {
