@@ -8,6 +8,7 @@ class Order {
   final DateTime createdAt;
   final DateTime? updatedAt;
   final String? deliveryAddress;
+  final String? relayId;
   final String? notes;
 
   const Order({
@@ -19,6 +20,7 @@ class Order {
     required this.createdAt,
     this.updatedAt,
     this.deliveryAddress,
+    this.relayId,
     this.notes,
   });
 
@@ -31,6 +33,7 @@ class Order {
     DateTime? createdAt,
     DateTime? updatedAt,
     String? deliveryAddress,
+    String? relayId,
     String? notes,
   }) {
     return Order(
@@ -42,6 +45,7 @@ class Order {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deliveryAddress: deliveryAddress ?? this.deliveryAddress,
+      relayId: relayId ?? this.relayId,
       notes: notes ?? this.notes,
     );
   }

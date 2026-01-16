@@ -28,6 +28,7 @@ class ConsumerRepository {
     required List<OrderItem> items,
     required double totalAmount,
     String? deliveryAddress,
+    String? relayId,
     String? notes,
   }) async {
     try {
@@ -36,6 +37,7 @@ class ConsumerRepository {
         'total_amount': totalAmount,
         'status': 'pending',
         'delivery_address': deliveryAddress,
+        'relay_id': relayId,
         'notes': notes,
       };
 

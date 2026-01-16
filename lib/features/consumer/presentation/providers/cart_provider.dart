@@ -131,7 +131,8 @@ class CartProvider with ChangeNotifier {
         consumerId: consumerId,
         items: orderItems,
         totalAmount: total,
-        deliveryAddress: _selectedRelayId, // Using deliveryAddress for relay_id
+        deliveryAddress: null,
+        relayId: _selectedRelayId,
         notes: 'Pickup at relay point',
       );
       clearCart();

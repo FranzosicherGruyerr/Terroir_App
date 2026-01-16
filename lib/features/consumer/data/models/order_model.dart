@@ -10,6 +10,7 @@ class OrderModel extends Order {
     required super.createdAt,
     super.updatedAt,
     super.deliveryAddress,
+    super.relayId,
     super.notes,
   });
 
@@ -25,6 +26,7 @@ class OrderModel extends Order {
           ? DateTime.parse(map['updated_at'] as String)
           : null,
       deliveryAddress: map['delivery_address'] as String?,
+      relayId: map['relay_id'] as String?,
       notes: map['notes'] as String?,
     );
   }
@@ -38,6 +40,7 @@ class OrderModel extends Order {
       'created_at': createdAt.toIso8601String(),
       'updated_at': updatedAt?.toIso8601String(),
       'delivery_address': deliveryAddress,
+      'relay_id': relayId,
       'notes': notes,
     };
   }
@@ -52,6 +55,7 @@ class OrderModel extends Order {
       createdAt: order.createdAt,
       updatedAt: order.updatedAt,
       deliveryAddress: order.deliveryAddress,
+      relayId: order.relayId,
       notes: order.notes,
     );
   }
