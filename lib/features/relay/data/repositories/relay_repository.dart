@@ -28,6 +28,7 @@ class RelayRepository {
 
       return orders;
     } catch (e) {
+      print('Erreur détaillée fetchIncomingOrders: $e');
       throw Exception('Erreur lors du chargement des arrivages: $e');
     }
   }
@@ -55,6 +56,7 @@ class RelayRepository {
 
       return orders;
     } catch (e) {
+      print('Erreur détaillée fetchStockOrders: $e');
       throw Exception('Erreur lors du chargement du stock: $e');
     }
   }
@@ -66,6 +68,7 @@ class RelayRepository {
         'relay_id_param': relayId,
       });
     } catch (e) {
+      print('Erreur détaillée receiveFullTour: $e');
       throw Exception('Erreur lors de la réception de la tournée: $e');
     }
   }

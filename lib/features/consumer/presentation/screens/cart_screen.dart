@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../providers/cart_provider.dart';
 import '../../data/repositories/consumer_repository.dart';
+import '../../data/models/profile_model.dart';
 
 class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
@@ -13,7 +14,7 @@ class CartScreen extends StatefulWidget {
 
 class _CartScreenState extends State<CartScreen> {
   final ConsumerRepository _repository = ConsumerRepository();
-  List<Map<String, dynamic>> _relays = [];
+  List<ProfileModel> _relays = [];
   bool _isLoadingRelays = true;
 
   @override
@@ -213,9 +214,8 @@ class _CartScreenState extends State<CartScreen> {
                             initialValue: cart.selectedRelayId,
                             items: _relays.map((relay) {
                               return DropdownMenuItem<String>(
-                                value: relay['id'],
-                                child: Text(relay['username'] ??
-                                    'Relais ${relay['id']}'),
+                                value: relay.id,
+                                child: Text(relay.username),
                               );
                             }).toList(),
                             onChanged: (value) {

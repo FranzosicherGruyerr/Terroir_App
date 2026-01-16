@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../domain/entities/order.dart';
 import '../models/order_model.dart';
 import '../models/order_item_model.dart';
+import '../models/profile_model.dart';
 import '../../../producer/data/models/product_model.dart';
 
 class ConsumerRepository {
@@ -101,15 +102,16 @@ class ConsumerRepository {
   }
 
   /// Fetch distribution relays
-  Future<List<Map<String, dynamic>>> fetchRelays() async {
+  Future<List<ProfileModel>> fetchRelays() async {
     try {
       final response = await _supabase
           .from('profiles')
-          .select('id, username, latitude, longitude')
+          .select('id, username, address')
           .eq('role', 'distribution_relay');
 
-      return response;
+      return response.map((json) => ProfileModel.fromMap(json)).toList();
     } catch (e) {
+      print('Erreur détaillée fetchRelays: $e');
       throw Exception('Erreur lors du chargement des points relais: $e');
     }
   }
