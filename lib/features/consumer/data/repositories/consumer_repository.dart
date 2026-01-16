@@ -81,4 +81,33 @@ class ConsumerRepository {
       throw Exception('Erreur lors du chargement des articles: $e');
     }
   }
+
+  /// Fetch products sorted by created_at
+  Future<List<ProductModel>> fetchProducts() async {
+    try {
+      final response = await _supabase
+          .from('products')
+          .select('*, profiles(username)')
+          .eq('is_retrieved', false)
+          .order('created_at', ascending: false);
+
+      return response.map((json) => ProductModel.fromMap(json)).toList();
+    } catch (e) {
+      throw Exception('Erreur lors du chargement des produits: $e');
+    }
+  }
+
+  /// Fetch distribution relays
+  Future<List<Map<String, dynamic>>> fetchRelays() async {
+    try {
+      final response = await _supabase
+          .from('profiles')
+          .select('id, username, latitude, longitude')
+          .eq('role', 'distribution_relay');
+
+      return response;
+    } catch (e) {
+      throw Exception('Erreur lors du chargement des points relais: $e');
+    }
+  }
 }

@@ -13,8 +13,12 @@ import 'features/home/presentation/screens/relay_screen.dart';
 import 'features/producer/presentation/providers/producer_provider.dart';
 import 'features/producer/presentation/screens/stock_list_screen.dart';
 import 'features/producer/presentation/screens/add_product_screen.dart';
+import 'features/producer/presentation/screens/edit_product_screen.dart';
+import 'features/producer/presentation/screens/orders_management_screen.dart';
+import 'features/producer/domain/entities/product.dart';
 import 'features/producer/presentation/screens/qr_scanner_screen.dart';
 import 'features/consumer/presentation/providers/cart_provider.dart';
+import 'features/consumer/data/repositories/consumer_repository.dart';
 import 'features/consumer/presentation/screens/product_catalog_screen.dart';
 import 'features/consumer/presentation/screens/cart_screen.dart';
 import 'features/consumer/presentation/screens/order_confirmation_screen.dart';
@@ -40,11 +44,16 @@ class MyApp extends StatelessWidget {
             Provider.of<AuthRepository>(context, listen: false),
           ),
         ),
+        Provider<ConsumerRepository>(
+          create: (_) => ConsumerRepository(),
+        ),
         ChangeNotifierProvider<ProducerProvider>(
           create: (_) => ProducerProvider(),
         ),
         ChangeNotifierProvider<CartProvider>(
-          create: (_) => CartProvider(),
+          create: (context) => CartProvider(
+            Provider.of<ConsumerRepository>(context, listen: false),
+          ),
         ),
       ],
       child: MaterialApp(
@@ -61,6 +70,12 @@ class MyApp extends StatelessWidget {
               const OrderConfirmationScreen(),
           '/producer/stock': (context) => const StockListScreen(),
           '/producer/add-product': (context) => const AddProductScreen(),
+          '/producer/edit-product': (context) {
+            final product =
+                ModalRoute.of(context)!.settings.arguments as Product;
+            return EditProductScreen(product: product);
+          },
+          '/producer/orders': (context) => const OrdersManagementScreen(),
           '/producer/qr-scanner': (context) => const QRScannerScreen(),
           '/delivery': (context) => const DeliveryScreen(),
           '/agent': (context) => const AgentScreen(),

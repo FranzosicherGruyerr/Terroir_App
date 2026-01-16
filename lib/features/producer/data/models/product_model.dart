@@ -12,6 +12,8 @@ class ProductModel extends Product {
     required super.isRetrieved,
     required super.createdAt,
     super.retrievedAt,
+    required super.category,
+    super.producerName,
   });
 
   factory ProductModel.fromMap(Map<String, dynamic> map) {
@@ -28,6 +30,8 @@ class ProductModel extends Product {
       retrievedAt: map['retrieved_at'] != null
           ? DateTime.parse(map['retrieved_at'] as String)
           : null,
+      category: map['category'] as String,
+      producerName: map['profiles']?['username'] as String?,
     );
   }
 
@@ -43,6 +47,7 @@ class ProductModel extends Product {
       'is_retrieved': isRetrieved,
       'created_at': createdAt.toIso8601String(),
       'retrieved_at': retrievedAt?.toIso8601String(),
+      'category': category,
     };
   }
 
@@ -58,6 +63,8 @@ class ProductModel extends Product {
       isRetrieved: product.isRetrieved,
       createdAt: product.createdAt,
       retrievedAt: product.retrievedAt,
+      category: product.category,
+      producerName: product.producerName,
     );
   }
 }

@@ -11,10 +11,33 @@ class StockListScreen extends StatefulWidget {
 }
 
 class _StockListScreenState extends State<StockListScreen> {
+  Map<String, dynamic>? _statistics;
+
   @override
   void initState() {
     super.initState();
     _loadProducts();
+    _loadStatistics();
+  }
+
+  Future<void> _loadStatistics() async {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final producerProvider =
+        Provider.of<ProducerProvider>(context, listen: false);
+
+    if (authProvider.currentUser != null) {
+      try {
+        final stats = await producerProvider
+            .getProducerStatistics(authProvider.currentUser!.id);
+        if (mounted) {
+          setState(() {
+            _statistics = stats;
+          });
+        }
+      } catch (e) {
+        // Silently fail for now
+      }
+    }
   }
 
   Future<void> _loadProducts() async {
@@ -35,6 +58,13 @@ class _StockListScreenState extends State<StockListScreen> {
         actions: [
           IconButton(
             onPressed: () {
+              Navigator.of(context).pushNamed('/producer/orders');
+            },
+            icon: const Icon(Icons.list_alt),
+            tooltip: 'Gérer les commandes',
+          ),
+          IconButton(
+            onPressed: () {
               Navigator.of(context).pushNamed('/producer/add-product');
             },
             icon: const Icon(Icons.add),
@@ -53,35 +83,126 @@ class _StockListScreenState extends State<StockListScreen> {
             return const Center(child: CircularProgressIndicator());
           }
 
-          if (producerProvider.products.isEmpty) {
-            return const Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.inventory_2_outlined,
-                      size: 64, color: Colors.grey),
-                  SizedBox(height: 16),
-                  Text(
-                    'Aucun produit en stock',
-                    style: TextStyle(fontSize: 18, color: Colors.grey),
+          return Column(
+            children: [
+              if (_statistics != null)
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  margin: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.green.shade50,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.green.shade200),
                   ),
-                  SizedBox(height: 8),
-                  Text(
-                    'Ajoutez votre premier produit',
-                    style: TextStyle(color: Colors.grey),
+                  child: Text(
+                    '📊 ${_statistics!['totalProducts']} produits | ${_statistics!['soldProducts']} vendus | ${_statistics!['pendingOrders']} commandes',
+                    style: const TextStyle(fontWeight: FontWeight.w500),
                   ),
-                ],
-              ),
-            );
-          }
+                ),
+              Expanded(
+                child: producerProvider.products.isEmpty
+                    ? const Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.inventory_2_outlined, size: 64, color: Colors.grey),
+                            SizedBox(height: 16),
+                            Text(
+                              'Aucun produit en stock',
+                              style: TextStyle(fontSize: 18, color: Colors.grey),
+                            ),
+                            SizedBox(height: 16),
+                            Text(
+                              'Ajoutez votre premier produit',
+                              style: TextStyle(color: Colors.grey),
+          return Column(
+            children: [
+              if (_statistics != null)
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  margin: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.green.shade50,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.green.shade200),
+                  ),
+                  child: Text(
+                    '📊 ${_statistics!['totalProducts']} produits | ${_statistics!['soldProducts']} vendus | ${_statistics!['pendingOrders']} commandes',
+                    style: const TextStyle(fontWeight: FontWeight.w500),
+                  ),
+                ),
+              Expanded(
+                child: producerProvider.products.isEmpty
+                    ? const Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.inventory_2_outlined,
+                                size: 64, color: Colors.grey),
+                            SizedBox(height: 16),
+                            Text(
+                              'Aucun produit en stock',
+                              style: TextStyle(fontSize: 18, color: Colors.grey),
+                            ),
+                            SizedBox(height: 8),
+                            Text(
+                              'Ajoutez votre premier produit',
+                              style: TextStyle(color: Colors.grey),
+                            ),
+                          ],
+                        ),
+                      )
+                    : RefreshIndicator(
+                        onRefresh: _loadProducts,
+                        child: ListView.builder(
+                          padding: const EdgeInsets.all(16),
+                          itemCount: producerProvider.products.length,
+                          itemBuilder: (context, index) {
+                            final product = producerProvider.products[index];
 
-          return RefreshIndicator(
-            onRefresh: _loadProducts,
-            child: ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: producerProvider.products.length,
-              itemBuilder: (context, index) {
-                final product = producerProvider.products[index];
+          return Column(
+            children: [
+              if (_statistics != null)
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  margin: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.green.shade50,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.green.shade200),
+                  ),
+                  child: Text(
+                    '📊 ${_statistics!['totalProducts']} produits | ${_statistics!['soldProducts']} vendus | ${_statistics!['pendingOrders']} commandes',
+                    style: const TextStyle(fontWeight: FontWeight.w500),
+                  ),
+                ),
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: _loadProducts,
+                  child: producerProvider.products.isEmpty
+                      ? const Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.inventory_2_outlined, size: 64, color: Colors.grey),
+                              SizedBox(height: 16),
+                              Text(
+                                'Aucun produit en stock',
+                                style: TextStyle(fontSize: 18, color: Colors.grey),
+                              ),
+                              SizedBox(height: 16),
+                              Text(
+                                'Ajoutez votre premier produit',
+                                style: TextStyle(color: Colors.grey),
+                              ),
+                            ],
+                          ),
+                        )
+                      : ListView.builder(
+                          padding: const EdgeInsets.all(16),
+                          itemCount: producerProvider.products.length,
+                          itemBuilder: (context, index) {
+                            final product = producerProvider.products[index];
                 return Card(
                   margin: const EdgeInsets.only(bottom: 12),
                   child: ListTile(
@@ -125,13 +246,22 @@ class _StockListScreenState extends State<StockListScreen> {
                           ),
                         ),
                         IconButton(
+                          icon: const Icon(Icons.edit),
+                          onPressed: () {
+                            Navigator.of(context).pushNamed(
+                              '/producer/edit-product',
+                              arguments: product,
+                            );
+                          },
+                        ),
+                        IconButton(
                           onPressed: () async {
                             final confirmed = await showDialog<bool>(
                               context: context,
                               builder: (context) => AlertDialog(
-                                title: const Text('Supprimer le produit'),
+                                title: const Text('Archiver le produit'),
                                 content: Text(
-                                    'Voulez-vous supprimer "${product.name}" ?'),
+                                    'Voulez-vous archiver "${product.name}" ? Il ne sera plus visible dans le catalogue.'),
                                 actions: [
                                   TextButton(
                                     onPressed: () =>
@@ -141,7 +271,7 @@ class _StockListScreenState extends State<StockListScreen> {
                                   TextButton(
                                     onPressed: () =>
                                         Navigator.of(context).pop(true),
-                                    child: const Text('Supprimer'),
+                                    child: const Text('Archiver'),
                                   ),
                                 ],
                               ),
@@ -150,11 +280,11 @@ class _StockListScreenState extends State<StockListScreen> {
                             if (confirmed == true) {
                               try {
                                 await producerProvider
-                                    .deleteProduct(product.id);
+                                    .archiveProduct(product.id);
                                 if (mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
-                                        content: Text('Produit supprimé')),
+                                        content: Text('Produit archivé')),
                                   );
                                 }
                               } catch (e) {
@@ -174,9 +304,10 @@ class _StockListScreenState extends State<StockListScreen> {
                 );
               },
             ),
-          );
-        },
-      ),
-    );
-  }
+           );
+         },
+       ),
+     );
+   }
+ }
 }

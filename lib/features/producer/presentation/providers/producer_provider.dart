@@ -133,19 +133,134 @@ class ProducerProvider with ChangeNotifier {
     }
   }
 
-  /// Delete a product
-  Future<void> deleteProduct(String productId) async {
+  /// Update a product
+  Future<void> updateProduct({
+    required String productId,
+    required String name,
+    required int quantity,
+    required String unit,
+    required String category,
+  }) async {
     _isLoading = true;
     notifyListeners();
 
     try {
-      await _supabase.from('products').delete().eq('id', productId);
-      _products.removeWhere((p) => p.id == productId);
+      final response = await _supabase
+          .from('products')
+          .update({
+            'name': name,
+            'quantity': quantity,
+            'unit': unit,
+            'category': category,
+          })
+          .eq('id', productId)
+          .select()
+          .single();
+
+      final updatedProduct = ProductModel.fromMap(response);
+      final index = _products.indexWhere((p) => p.id == productId);
+      if (index != -1) {
+        _products[index] = updatedProduct;
+      }
     } catch (e) {
-      throw Exception('Erreur lors de la suppression du produit: $e');
+      throw Exception('Erreur lors de la mise à jour du produit: $e');
     } finally {
       _isLoading = false;
       notifyListeners();
+    }
+  }
+
+  /// Archive a product (soft delete)
+  Future<void> archiveProduct(String productId) async {
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      final response = await _supabase
+          .from('products')
+          .update({'is_retrieved': true})
+          .eq('id', productId)
+          .select()
+          .single();
+
+      final updatedProduct = ProductModel.fromMap(response);
+      final index = _products.indexWhere((p) => p.id == productId);
+      if (index != -1) {
+        _products[index] = updatedProduct;
+      }
+    } catch (e) {
+      throw Exception('Erreur lors de l\'archivage du produit: $e');
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  /// Load orders for the current producer
+  Future<List<Map<String, dynamic>>> loadProducerOrders(
+      String producerId) async {
+    try {
+      final response = await _supabase
+          .from('orders')
+          .select('*, order_items(*, products(name, unit))')
+          .eq('status', 'pending'); // Only pending orders for now
+
+      // Filter orders that have items from this producer
+      final producerOrders = response.where((order) {
+        final items = order['order_items'] as List<dynamic>;
+        return items
+            .any((item) => item['products']['producer_id'] == producerId);
+      }).toList();
+
+      return producerOrders;
+    } catch (e) {
+      throw Exception('Erreur lors du chargement des commandes: $e');
+    }
+  }
+
+  /// Update order status
+  Future<void> updateOrderStatus(String orderId, String status) async {
+    try {
+      await _supabase.from('orders').update({
+        'status': status,
+        'updated_at': DateTime.now().toIso8601String()
+      }).eq('id', orderId);
+    } catch (e) {
+      throw Exception('Erreur lors de la mise à jour du statut: $e');
+    }
+  }
+
+  /// Get producer statistics
+  Future<Map<String, dynamic>> getProducerStatistics(String producerId) async {
+    try {
+      // Get total products
+      final productsResponse = await _supabase
+          .from('products')
+          .select('id')
+          .eq('producer_id', producerId)
+          .eq('is_retrieved', false);
+
+      // Get sold products (retrieved)
+      final soldResponse = await _supabase
+          .from('products')
+          .select('id')
+          .eq('producer_id', producerId)
+          .eq('is_retrieved', true);
+
+      // Get pending orders
+      final ordersResponse = await _supabase
+          .from('orders')
+          .select('*, order_items(*, products!inner(name, producer_id))')
+          .eq('status', 'pending')
+          .eq('order_items.products.producer_id', producerId);
+
+      return {
+        'totalProducts': productsResponse.length,
+        'soldProducts': soldResponse.length,
+        'pendingOrders': ordersResponse.length,
+      };
+    } catch (e) {
+      throw Exception('Erreur lors du chargement des statistiques: $e');
     }
   }
 

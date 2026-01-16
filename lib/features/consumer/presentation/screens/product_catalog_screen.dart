@@ -13,8 +13,10 @@ class ProductCatalogScreen extends StatefulWidget {
 
 class _ProductCatalogScreenState extends State<ProductCatalogScreen> {
   final ConsumerRepository _repository = ConsumerRepository();
-  List<ProductModel> _products = [];
+  List<ProductModel> _allProducts = [];
+  List<ProductModel> _filteredProducts = [];
   bool _isLoading = true;
+  String _selectedCategory = 'Tous';
 
   @override
   void initState() {
@@ -24,10 +26,11 @@ class _ProductCatalogScreenState extends State<ProductCatalogScreen> {
 
   Future<void> _loadProducts() async {
     try {
-      final products = await _repository.getAvailableProducts();
+      final products = await _repository.fetchProducts();
       if (mounted) {
         setState(() {
-          _products = products;
+          _allProducts = products;
+          _filterProducts();
           _isLoading = false;
         });
       }
@@ -41,87 +44,166 @@ class _ProductCatalogScreenState extends State<ProductCatalogScreen> {
     }
   }
 
+  void _filterProducts() {
+    if (_selectedCategory == 'Tous') {
+      _filteredProducts = _allProducts;
+    } else {
+      _filteredProducts = _allProducts
+          .where((product) => product.category == _selectedCategory)
+          .toList();
+    }
+  }
+
+  void _onCategorySelected(String category) {
+    setState(() {
+      _selectedCategory = category;
+      _filterProducts();
+    });
+  }
+
+  Widget _buildCategoryFilter() {
+    final categories = [
+      'Tous',
+      'Légumes',
+      'Fruits',
+      'Crémerie',
+      'Viande',
+      'Épicerie',
+      'Autres'
+    ];
+
+    return Container(
+      height: 50,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        children: categories.map((category) {
+          final isSelected = _selectedCategory == category;
+          return Container(
+            margin: const EdgeInsets.only(right: 8),
+            child: FilterChip(
+              label: Text(category),
+              selected: isSelected,
+              onSelected: (selected) {
+                _onCategorySelected(category);
+              },
+              backgroundColor: Colors.grey.shade200,
+              selectedColor: Colors.green.shade100,
+              checkmarkColor: Colors.green,
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  IconData _getCategoryIcon(String category) {
+    switch (category) {
+      case 'Légumes':
+        return Icons.eco;
+      case 'Fruits':
+        return Icons.apple;
+      case 'Crémerie':
+        return Icons.egg;
+      case 'Viande':
+        return Icons.restaurant;
+      case 'Épicerie':
+        return Icons.kitchen;
+      case 'Autres':
+        return Icons.category;
+      default:
+        return Icons.image;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Catalogue Produits'),
-        actions: [
-          Consumer<CartProvider>(
-            builder: (context, cart, child) => Stack(
-              children: [
-                IconButton(
-                  onPressed: () {
-                    Navigator.of(context).pushNamed('/consumer/cart');
-                  },
-                  icon: const Icon(Icons.shopping_cart),
-                ),
-                if (cart.itemCount > 0)
-                  Positioned(
-                    right: 8,
-                    top: 8,
-                    child: Container(
-                      padding: const EdgeInsets.all(2),
-                      decoration: BoxDecoration(
-                        color: Colors.red,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      constraints: const BoxConstraints(
-                        minWidth: 16,
-                        minHeight: 16,
-                      ),
-                      child: Text(
-                        '${cart.itemCount}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : _products.isEmpty
-              ? const Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.inventory_2_outlined,
-                          size: 64, color: Colors.grey),
-                      SizedBox(height: 16),
-                      Text(
-                        'Aucun produit disponible',
-                        style: TextStyle(fontSize: 18, color: Colors.grey),
-                      ),
-                    ],
-                  ),
-                )
-              : RefreshIndicator(
-                  onRefresh: _loadProducts,
-                  child: GridView.builder(
-                    padding: const EdgeInsets.all(16),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 16,
-                      mainAxisSpacing: 16,
-                      childAspectRatio: 0.75,
-                    ),
-                    itemCount: _products.length,
-                    itemBuilder: (context, index) {
-                      final product = _products[index];
-                      return _buildProductCard(context, product);
+        appBar: AppBar(
+          title: const Text('Catalogue Produits'),
+          actions: [
+            Consumer<CartProvider>(
+              builder: (context, cart, child) => Stack(
+                children: [
+                  IconButton(
+                    onPressed: () {
+                      Navigator.of(context).pushNamed('/consumer/cart');
                     },
+                    icon: const Icon(Icons.shopping_cart),
                   ),
-                ),
-    );
+                  if (cart.itemCount > 0)
+                    Positioned(
+                      right: 8,
+                      top: 8,
+                      child: Container(
+                        padding: const EdgeInsets.all(2),
+                        decoration: BoxDecoration(
+                          color: Colors.red,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        constraints: const BoxConstraints(
+                          minWidth: 16,
+                          minHeight: 16,
+                        ),
+                        child: Text(
+                          '${cart.itemCount}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        body: _isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : Column(
+                children: [
+                  _buildCategoryFilter(),
+                  Expanded(
+                    child: _filteredProducts.isEmpty
+                        ? const Center(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.inventory_2_outlined,
+                                    size: 64, color: Colors.grey),
+                                SizedBox(height: 16),
+                                Text(
+                                  'Aucun produit disponible',
+                                  style: TextStyle(
+                                      fontSize: 18, color: Colors.grey),
+                                ),
+                              ],
+                            ),
+                          )
+                        : RefreshIndicator(
+                            onRefresh: _loadProducts,
+                            child: GridView.builder(
+                              padding: const EdgeInsets.all(16),
+                              gridDelegate:
+                                  const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                crossAxisSpacing: 16,
+                                mainAxisSpacing: 16,
+                                childAspectRatio: 0.75,
+                              ),
+                              itemCount: _filteredProducts.length,
+                              itemBuilder: (context, index) {
+                                final product = _filteredProducts[index];
+                                return _buildProductCard(context, product);
+                              },
+                            ),
+                          ),
+                  ),
+                ],
+              ));
   }
 
   Widget _buildProductCard(BuildContext context, ProductModel product) {
@@ -144,8 +226,8 @@ class _ProductCatalogScreenState extends State<ProductCatalogScreen> {
                 topRight: Radius.circular(12),
               ),
             ),
-            child: const Icon(
-              Icons.image,
+            child: Icon(
+              _getCategoryIcon(product.category),
               size: 48,
               color: Colors.grey,
             ),
@@ -166,7 +248,7 @@ class _ProductCatalogScreenState extends State<ProductCatalogScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Producteur: ${product.producerId}', // TODO: Get producer name
+                  'Producteur: ${product.producerName ?? product.producerId}',
                   style: TextStyle(
                     fontSize: 12,
                     color: Colors.grey.shade600,

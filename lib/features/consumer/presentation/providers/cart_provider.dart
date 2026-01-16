@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../producer/domain/entities/product.dart';
+import '../../data/repositories/consumer_repository.dart';
+import '../../domain/entities/order.dart';
 
 class CartItem {
   final Product product;
@@ -25,9 +27,16 @@ class CartItem {
 }
 
 class CartProvider with ChangeNotifier {
+  final ConsumerRepository _repository;
+
+  CartProvider(this._repository);
+
   final Map<String, CartItem> _items = {};
+  String? _selectedRelayId;
 
   Map<String, CartItem> get items => _items;
+
+  String? get selectedRelayId => _selectedRelayId;
 
   int get itemCount => _items.length;
 
@@ -84,5 +93,52 @@ class CartProvider with ChangeNotifier {
   /// Get cart item for specific product
   CartItem? getCartItem(String productId) {
     return _items[productId];
+  }
+
+  /// Set selected relay
+  void setSelectedRelay(String relayId) {
+    _selectedRelayId = relayId;
+    notifyListeners();
+  }
+
+  /// Place order
+  Future<void> placeOrder(String consumerId) async {
+    if (_selectedRelayId == null) {
+      throw Exception('Aucun point relais sélectionné');
+    }
+    if (_items.isEmpty) {
+      throw Exception('Le panier est vide');
+    }
+
+    final orderItems = _items.values
+        .map((item) => OrderItem(
+              id: '',
+              orderId: '', // Will be set after order creation
+              productId: item.product.id,
+              productName: item.product.name,
+              producerName: item.product.producerName ?? 'Unknown',
+              quantity: item.quantity,
+              unit: item.product.unit,
+              unitPrice: 1.0, // Placeholder
+              totalPrice: item.totalPrice,
+            ))
+        .toList();
+
+    final total = totalAmount;
+
+    try {
+      await _repository.createOrder(
+        consumerId: consumerId,
+        items: orderItems,
+        totalAmount: total,
+        deliveryAddress: _selectedRelayId, // Using deliveryAddress for relay_id
+        notes: 'Pickup at relay point',
+      );
+      clearCart();
+      _selectedRelayId = null;
+      notifyListeners();
+    } catch (e) {
+      throw Exception('Erreur lors de la création de la commande: $e');
+    }
   }
 }

@@ -3,10 +3,43 @@ import 'package:provider/provider.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../providers/cart_provider.dart';
 import '../../data/repositories/consumer_repository.dart';
-import '../../domain/entities/order.dart';
 
-class CartScreen extends StatelessWidget {
+class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
+
+  @override
+  State<CartScreen> createState() => _CartScreenState();
+}
+
+class _CartScreenState extends State<CartScreen> {
+  final ConsumerRepository _repository = ConsumerRepository();
+  List<Map<String, dynamic>> _relays = [];
+  bool _isLoadingRelays = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRelays();
+  }
+
+  Future<void> _loadRelays() async {
+    try {
+      final relays = await _repository.fetchRelays();
+      if (mounted) {
+        setState(() {
+          _relays = relays;
+          _isLoadingRelays = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isLoadingRelays = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Erreur chargement relais: $e')),
+        );
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -60,8 +93,8 @@ class CartScreen extends StatelessWidget {
                                 color: Colors.grey.shade200,
                                 borderRadius: BorderRadius.circular(8),
                               ),
-                              child: const Icon(
-                                Icons.image,
+                              child: Icon(
+                                _getCategoryIcon(cartItem.product.category),
                                 color: Colors.grey,
                               ),
                             ),
@@ -149,6 +182,50 @@ class CartScreen extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
+                    if (_isLoadingRelays)
+                      const CircularProgressIndicator()
+                    else
+                      Column(
+                        children: [
+                          const Text(
+                            'Point de retrait',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          DropdownButtonFormField<String>(
+                            initialValue: cart.selectedRelayId,
+                            items: _relays.map((relay) {
+                              return DropdownMenuItem<String>(
+                                value: relay['id'],
+                                child: Text(relay['username'] ??
+                                    'Relais ${relay['id']}'),
+                              );
+                            }).toList(),
+                            onChanged: (value) {
+                              if (value != null) {
+                                cart.setSelectedRelay(value);
+                              }
+                            },
+                            decoration: const InputDecoration(
+                              border: OutlineInputBorder(),
+                              hintText: 'Sélectionnez un point relais',
+                            ),
+                          ),
+                        ],
+                      ),
+                    const SizedBox(height: 16),
+                    const Text(
+                      'Paiement à la réception au point relais',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Colors.grey,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -208,30 +285,7 @@ class CartScreen extends StatelessWidget {
     }
 
     try {
-      // Convert cart items to order items
-      final orderItems = cart.items.values.map((cartItem) {
-        return OrderItem(
-          id: '', // Will be set by database
-          orderId: '', // Will be set by database
-          productId: cartItem.product.id,
-          productName: cartItem.product.name,
-          producerName:
-              cartItem.product.producerId, // TODO: Get actual producer name
-          quantity: cartItem.quantity,
-          unit: cartItem.product.unit,
-          unitPrice: 1.0, // Placeholder price
-          totalPrice: cartItem.totalPrice,
-        );
-      }).toList();
-
-      final repository = ConsumerRepository();
-      await repository.createOrder(
-        consumerId: authProvider.currentUser!.id,
-        items: orderItems,
-        totalAmount: cart.totalAmount,
-      );
-
-      cart.clearCart();
+      await cart.placeOrder(authProvider.currentUser!.id);
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -245,6 +299,25 @@ class CartScreen extends StatelessWidget {
           SnackBar(content: Text('Erreur lors de la commande: $e')),
         );
       }
+    }
+  }
+
+  IconData _getCategoryIcon(String category) {
+    switch (category) {
+      case 'Légumes':
+        return Icons.eco;
+      case 'Fruits':
+        return Icons.apple;
+      case 'Crémerie':
+        return Icons.egg;
+      case 'Viande':
+        return Icons.restaurant;
+      case 'Épicerie':
+        return Icons.kitchen;
+      case 'Autres':
+        return Icons.category;
+      default:
+        return Icons.image;
     }
   }
 }

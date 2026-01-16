@@ -9,6 +9,8 @@ class Product {
   final bool isRetrieved;
   final DateTime createdAt;
   final DateTime? retrievedAt;
+  final String category;
+  final String? producerName;
 
   const Product({
     required this.id,
@@ -21,6 +23,8 @@ class Product {
     required this.isRetrieved,
     required this.createdAt,
     this.retrievedAt,
+    required this.category,
+    this.producerName,
   });
 
   Product copyWith({
@@ -34,6 +38,8 @@ class Product {
     bool? isRetrieved,
     DateTime? createdAt,
     DateTime? retrievedAt,
+    String? category,
+    String? producerName,
   }) {
     return Product(
       id: id ?? this.id,
@@ -46,6 +52,8 @@ class Product {
       isRetrieved: isRetrieved ?? this.isRetrieved,
       createdAt: createdAt ?? this.createdAt,
       retrievedAt: retrievedAt ?? this.retrievedAt,
+      category: category ?? this.category,
+      producerName: producerName ?? this.producerName,
     );
   }
 }
